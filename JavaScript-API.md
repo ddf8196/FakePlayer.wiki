@@ -40,11 +40,44 @@
 	  没有任何回调函数的脚本执行完成后将自动结束运行
 
 ### 部分可用的Java API
-* Actor
+* com.ddf.fakeplayer.actor.Actor
 	* getPos()   
-	  获取坐标   
+	  获取当前坐标   
 	  无参数   
-	  返回值: 坐标 (com.ddf.fakeplayer.util.Vec3)
-	* getLevel()
-	*
-	*
+	  返回值: 当前坐标 (com.ddf.fakeplayer.util.Vec3)
+
+	* getRotation()   
+	  获取当前旋转角度   
+	  无参数   
+	  返回值: 当前旋转角度 (com.ddf.fakeplayer.util.Vec2)
+
+	* setPos(Vec3 pos)   
+	  设置当前坐标   
+	  无参数   
+	  返回值: 当前坐标 (com.ddf.fakeplayer.util.Vec3)
+
+	* setRot(Vec2 rot)   
+	  设置当前旋转角度   
+	  无参数   
+	  返回值: 当前旋转角度 (com.ddf.fakeplayer.util.Vec2)
+
+	* getLevel()   
+	  获取当前Level   
+	  无参数   
+	  返回值: 当前Level (com.ddf.fakeplayer.level.Level)
+
+	* getUniqueID()
+	* getRuntimeID()
+
+* com.ddf.fakeplayer.actor.mob.Mob   
+  继承自`com.ddf.fakeplayer.actor.Actor`
+
+* com.ddf.fakeplayer.actor.player.Player   
+  继承自`com.ddf.fakeplayer.actor.mob.Mob`
+	* getSupplies()
+
+* com.ddf.fakeplayer.actor.player.LocalPlayer   
+  继承自`com.ddf.fakeplayer.actor.player.Player`
+
+* com.ddf.fakeplayer.actor.player.FakePlayer   
+  继承自`com.ddf.fakeplayer.actor.player.LocalPlayer`
