@@ -1,21 +1,64 @@
-## Contents
-客户端发送|服务端响应
------|-----
-[获取假人列表](#获取假人列表)|[获取假人列表响应](#获取假人列表响应)
-[添加假人](#添加假人)|[添加假人响应](#添加假人响应)
-[移除假人](#移除假人)|[移除假人响应](#移除假人响应)
-[获取假人状态](#获取假人状态)|[获取假人状态响应](#获取假人状态响应)
-[断开连接假人](#断开连接假人)|[断开连接假人响应](#断开连接假人响应)
-[连接假人](#连接假人)|[连接假人响应](#连接假人响应)
-[移除全部假人](#移除全部假人)|[移除全部假人响应](#移除全部假人响应)
-[断开连接全部假人](#断开连接全部假人)|[断开连接假人响应](#断开连接全部假人响应)
-[连接全部假人](#连接全部假人)|[连接全部假人响应](#连接全部假人响应)
 ## NOTE
 假人的WebSocket服务器只允许本地连接(即127.0.0.1,本地回环地址)  
 
 在v0.2.7之后,可以在Json消息的根对象中加入`"id":"packet_id"`作为包ID    
 并且服务端会在响应消息中附带此ID,以区分不同的包    
 为了兼容更早的版本,不附带包ID也可以正常收发
+
+## State枚举的值
+- 连接中: 0
+- 已连接: 1
+- 断开连接中: 2
+- 已断开连接: 3
+- 重新连接中: 4
+- 停止中: 5
+- 已停止: 6
+
+## 事件列表
+若发生了一下几个事件之一,WebSocket服务端会发送信息给所有已连接的客户端
+### 添加假人事件
+```json
+{
+    "event": "add",
+    "data": {
+        "name": "name",
+        "state": 0
+    }
+}
+```
+
+### 移除假人事件
+```json
+{
+    "event": "remove",
+    "data": {
+        "name": "name"
+    }
+}
+```
+
+### 假人连接事件
+```json
+{
+    "event": "connect",
+    "data": {
+        "name": "name",
+        "state": 0
+    }
+}
+```
+
+### 假人断开连接事件
+```json
+{
+    "event": "disconnect",
+    "data": {
+        "name": "name",
+        "state": 0
+    }
+}
+```
+
 
 ## 客户端发送
 
@@ -32,10 +75,12 @@
     "type": "add",
     "data": {
         "name": "假人名称",
-        "skin": "假人皮肤(steve或alex)"
+        "skin": "假人皮肤(steve或alex)",
+        "allowChatControl": true
     }
 }
 ```
+注: `allowChatControl`默认为`false`
 
 ### 移除假人
 ```json
@@ -54,6 +99,13 @@
     "data": {
         "name": "假人名称"
     }
+}
+```
+
+### 获取所有假人状态
+```json
+{
+    "type": "getState_all"
 }
 ```
 
@@ -101,6 +153,18 @@
 }
 ```
 
+### 设置启用或禁用假人聊天信息控制
+```json
+{
+    "type": "setChatControl",
+    "data": {
+        "name": "假人名称",
+        "allowChatControl": true
+    }
+}
+```
+注: `true`表示启用`false`表示禁用
+
 ## 服务端响应
 
 ### 假人列表响应
@@ -140,7 +204,7 @@
 }
 ```
 
-### 假人状态响应
+### 获取假人状态响应
 ```json
 {
     "type": "getState",
@@ -152,24 +216,23 @@
     }
 }
 ```
-- state的值: 
-  - 连接中: 0
-  - 已连接: 1
-  - 断开连接中: 2
-  - 已断开连接: 3
-  - 重新连接中: 4
-  - 停止中: 5
-  - 已停止: 6
-- state枚举源码: 
-```java
-public enum State {
-    CONNECTING,
-    CONNECTED,
-    DISCONNECTING,
-    DISCONNECTED,
-    RECONNECTING,
-    STOPPING,
-    STOPPED
+
+### 获取全部假人状态响应
+```json
+{
+    "type": "getState_all",
+    "data": {
+        "players":[
+            "FakePlayer1": {
+                "state": 0,
+                "allowChatControl": true
+            },
+            "FakePlayer2": {
+                "state": 6,
+                "allowChatControl": false
+            }
+        ]
+    }
 }
 ```
 
@@ -232,6 +295,18 @@ public enum State {
         "list": [
             "连接的假人列表"
         ]
+    }
+}
+```
+
+### 设置启用或禁用假人聊天信息控制响应
+```json
+{
+    "type": "setChatControl",
+    "data" {
+        "name": "假人名称",
+        "success": true,
+        "reason": ""
     }
 }
 ```
