@@ -222,16 +222,16 @@
 {
     "type": "getState_all",
     "data": {
-        "players":[
+        "playersData": {
             "FakePlayer1": {
                 "state": 0,
-                "allowChatControl": true
+                "allowChatControl": false
             },
             "FakePlayer2": {
-                "state": 6,
-                "allowChatControl": false
+                "state": 1,
+                "allowChatControl": true
             }
-        ]
+        }
     }
 }
 ```
@@ -303,7 +303,7 @@
 ```json
 {
     "type": "setChatControl",
-    "data" {
+    "data": {
         "name": "假人名称",
         "success": true,
         "reason": ""
